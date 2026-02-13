@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>3-Level Quiz System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(to right, #667eea, #764ba2);
+            text-align: center;
+            color: white;
+        }
+
+        .card {
+            background: white;
+            color: black;
+            padding: 20px;
+            width: 450px;
+            margin: 30px auto;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        input, select {
+            width: 95%;
+            padding: 8px;
+            margin: 5px 0;
+        }
+
+        button {
+            padding: 12px 15px;
+            margin: 10px 0;      
+            border: none;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;         
+            display: block;      
+}
+
+
+        button:hover {
+            background: #5a67d8;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🎮 3-Level Quiz Game</h1>
+
+<!-- TEACHER PANEL -->
+<div class="card" id="teacherPanel">
+    <h2>Teacher Panel</h2>
+
+    <select id="levelSelect">
+        <option value="1">Level 1</option>
+        <option value="2">Level 2</option>
+        <option value="3">Level 3</option>
+    </select>
+
+    <input type="text" id="questionInput" placeholder="Enter Question">
+    <input type="text" id="option1" placeholder="Option 1">
+    <input type="text" id="option2" placeholder="Option 2">
+    <input type="text" id="option3" placeholder="Option 3">
+    <input type="text" id="correctAnswer" placeholder="Correct Answer (exact text)">
+
+    <button onclick="addQuestion()">Add Question</button>
+    <button onclick="startStudentMode()">Save & Start Quiz</button>
+
+    <p id="status"></p>
+</div>
+
+<!-- STUDENT PANEL -->
+<div class="card hidden" id="studentPanel">
+    <h2 id="levelTitle"></h2>
+    <p id="questionText"></p>
+    <div id="options"> </div>
+</div>
+
+<script>
+
+let quizData = {
+    1: [],
+    2: [],
+    3: []
+};
+
+let currentLevel = 1;
+let currentQuestionIndex = 0;
+
+// ADD QUESTION (Teacher)
+function addQuestion() {
+
+    let level = document.getElementById("levelSelect").value;
+    let question = document.getElementById("questionInput").value;
+    let option1 = document.getElementById("option1").value;
+    let option2 = document.getElementById("option2").value;
+    let option3 = document.getElementById("option3").value;
+    let correct = document.getElementById("correctAnswer").value;
+
+    if (!question || !option1 || !option2 || !option3 || !correct) {
+        alert("Please fill all fields!");
+        return;
+    }
+
+    quizData[level].push({
+        question: question,
+        options: [option1, option2, option3],
+        correct: correct
+    });
+
+    document.getElementById("status").innerText =
+        "Question added to Level " + level + 
+        " (Total: " + quizData[level].length + ")";
+
+    // Clear inputs
+    document.getElementById("questionInput").value = "";
+    document.getElementById("option1").value = "";
+    document.getElementById("option2").value = "";
+    document.getElementById("option3").value = "";
+    document.getElementById("correctAnswer").value = "";
+}
+
+// SWITCH TO STUDENT MODE
+function startStudentMode() {
+
+    // Hide teacher panel
+    document.getElementById("teacherPanel").classList.add("hidden");
+
+    // Show student panel
+    document.getElementById("studentPanel").classList.remove("hidden");
+
+    currentLevel = 1;
+    currentQuestionIndex = 0;
+
+    loadQuestion();
+}
+
+// LOAD QUESTION
+function loadQuestion() {
+
+    if (quizData[currentLevel].length === 0) {
+        document.getElementById("questionText").innerText =
+            "No questions in this level.";
+        return;
+    }
+
+    if (currentQuestionIndex >= quizData[currentLevel].length) {
+        alert("Level " + currentLevel + " completed!");
+
+        if (currentLevel < 3) {
+            currentLevel++;
+            currentQuestionIndex = 0;
+            loadQuestion();
+        } else {
+            alert("🎉 You finished all 3 levels!");
+        }
+        return;
+    }
+
+    let questionObj = quizData[currentLevel][currentQuestionIndex];
+
+    document.getElementById("levelTitle").innerText = "Level " + currentLevel;
+    document.getElementById("questionText").innerText = questionObj.question;
+
+    let optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    questionObj.options.forEach(option => {
+        let btn = document.createElement("button");
+        btn.innerText = option;
+        btn.onclick = () => checkAnswer(option);
+        optionsDiv.appendChild(btn);
+    });
+}
+
+// CHECK ANSWER
+function checkAnswer(selected) {
+
+    let questionObj = quizData[currentLevel][currentQuestionIndex];
+
+    if (selected === questionObj.correct) {
+        alert("Correct!");
+        currentQuestionIndex++;
+
+        // If finished all questions in this level
+        if (currentQuestionIndex >= quizData[currentLevel].length) {
+            alert("Level " + currentLevel + " completed!");
+
+            if (currentLevel < 3) {
+                currentLevel++;
+                currentQuestionIndex = 0;
+            } else {
+                alert("🎉 You finished all 3 levels!");
+                return;
+            }
+        }
+
+    } else {
+        alert("Wrong! Try again.");
+        // DO NOTHING
+        // Stay on same question
+        return;
+    }
+
+    loadQuestion();
+}
+
+
+</script>
+
+</body>
+</html>
